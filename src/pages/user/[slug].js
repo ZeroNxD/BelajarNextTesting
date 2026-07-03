@@ -51,14 +51,20 @@ export async function getStaticPaths(){
     return { paths, fallback: false};
 };
 
-export async function getStaticProps( {params}){
-    const { slug } = params;
-    const response = await fetch(`https://fakestoreapi.com/users/${slug}`);
-    const user = await response.json();
+export async function getStaticProps({ params }) {
+  const response = await fetch(
+    `https://fakestoreapi.com/users/${params.slug}`
+  );
 
-    return {
-        props : {
-            user,
-        },
-    }
-}  
+  if (!response.ok) {
+    throw new Error(`Failed to fetch user ${params.slug}: ${response.status}`);
+  }
+
+  const user = await response.json();
+
+  return {
+    props: {
+      user,
+    },
+  };
+}
